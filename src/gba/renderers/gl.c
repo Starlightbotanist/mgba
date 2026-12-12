@@ -67,7 +67,8 @@ static const GLchar* const _gles3Header =
 	"precision highp float;\n"
 	"precision highp int;\n"
 	"precision highp sampler2D;\n"
-	"precision highp isampler2D;\n";
+	"precision highp isampler2D;\n"
+	"precision highp usampler2D;\n";
 
 static const GLchar* const _gl3Header =
 	"#version 330 core\n"
@@ -93,7 +94,7 @@ static const char* const _renderTile16 =
 	"#endif\n"
 	"int renderTile(int tile, int paletteId, ivec2 localCoord) {\n"
 	"	int address = charBase + tile * 16 + (localCoord.x >> 2) + (localCoord.y << 1);\n"
-	"	int halfrow = texelFetch(vram, ivec2(address & 255, (address >> 8) VRAM_MASK), 0).r;\n"
+	"	int halfrow = int(texelFetch(vram, ivec2(address & 255, (address >> 8) VRAM_MASK), 0).r);\n"
 	"	int entry = (halfrow >> (4 * (localCoord.x & 3))) & 15;\n"
 	"	if (entry == 0) {\n"
 	"		discard;\n"
@@ -110,7 +111,7 @@ static const char* const _renderTile256 =
 	"#endif\n"
 	"int renderTile(int tile, int paletteId, ivec2 localCoord) {\n"
 	"	int address = charBase + tile * 32 + (localCoord.x >> 1) + (localCoord.y << 2);\n"
-	"	int halfrow = texelFetch(vram, ivec2(address & 255, (address >> 8) VRAM_MASK), 0).r;\n"
+	"	int halfrow = int(texelFetch(vram, ivec2(address & 255, (address >> 8) VRAM_MASK), 0).r);\n"
 	"	int entry = (halfrow >> (8 * (localCoord.x & 1))) & 255;\n"
 	"	if (entry == 0) {\n"
 	"		discard;\n"
@@ -137,7 +138,7 @@ static const struct GBAVideoGLUniform _uniformsMode0[] = {
 static const char* const _renderMode0 =
 	MOSAIC
 	"in vec2 texCoord;\n"
-	"uniform isampler2D vram;\n"
+	"uniform usampler2D vram;\n"
 	"uniform sampler2D palette;\n"
 	"uniform int screenBase;\n"
 	"uniform int charBase;\n"
@@ -172,7 +173,7 @@ static const char* const _renderMode0 =
 	"	coord &= 255;\n"
 	"	coord.y += wrap.x + wrap.y * doty;\n"
 	"	int mapAddress = screenBase + (coord.x >> 3) + (coord.y >> 3) * 32;\n"
-	"	int map = texelFetch(vram, ivec2(mapAddress & 255, mapAddress >> 8), 0).r;\n"
+	"	int map = int(texelFetch(vram, ivec2(mapAddress & 255, mapAddress >> 8), 0).r);\n"
 	"	if ((map & 1024) == 1024) {\n"
 	"		coord.x ^= 7;\n"
 	"	}\n"
@@ -264,7 +265,7 @@ static const char* const _interpolate =
 static const char* const _renderMode2 =
 	MOSAIC
 	"in vec2 texCoord;\n"
-	"uniform isampler2D vram;\n"
+	"uniform usampler2D vram;\n"
 	"uniform sampler2D palette;\n"
 	"uniform int screenBase;\n"
 	"uniform ivec2 oldCharBase;\n"
@@ -281,7 +282,7 @@ static const char* const _renderMode2 =
 	"int renderTile(ivec2 coord) {\n"
 	"	int map = (coord.x >> 11) + (((coord.y >> 7) & 0x7F0) << size);\n"
 	"	int mapAddress = screenBase + (map >> 1);\n"
-	"	int twomaps = texelFetch(vram, ivec2(mapAddress & 255, mapAddress >> 8), 0).r;\n"
+	"	int twomaps = int(texelFetch(vram, ivec2(mapAddress & 255, mapAddress >> 8), 0).r);\n"
 	"	int tile = (twomaps >> (8 * (map & 1))) & 255;\n"
 	"	int newCharBase = charBase;\n"
 	"	if (newCharBase != oldCharBase.x) {\n"
@@ -294,7 +295,7 @@ static const char* const _renderMode2 =
 	"		}\n"
 	"	}\n"
 	"	int address = newCharBase + tile * 32 + ((coord.x >> 9) & 3) + ((coord.y >> 6) & 0x1C);\n"
-	"	int halfrow = texelFetch(vram, ivec2(address & 255, address >> 8), 0).r;\n"
+	"	int halfrow = int(texelFetch(vram, ivec2(address & 255, address >> 8), 0).r);\n"
 	"	int entry = (halfrow >> (8 * ((coord.x >> 8) & 1))) & 255;\n"
 	"	if (entry == 0) {\n"
 	"		discard;\n"
@@ -323,7 +324,7 @@ static const struct GBAVideoGLUniform _uniformsMode35[] = {
 static const char* const _renderMode35 =
 	MOSAIC
 	"in vec2 texCoord;\n"
-	"uniform isampler2D vram;\n"
+	"uniform usampler2D vram;\n"
 	"uniform int charBase;\n"
 	"uniform ivec2 size;\n"
 	"uniform ivec4 transform[160];\n"
@@ -342,7 +343,7 @@ static const char* const _renderMode35 =
 	"		discard;\n"
 	"	}\n"
 	"	int address = charBase + (coord.x >> 8) + (coord.y >> 8) * size.x;\n"
-	"	int entry = texelFetch(vram, ivec2(address & 255, address >> 8), 0).r;\n"
+	"	int entry = int(texelFetch(vram, ivec2(address & 255, address >> 8), 0).r);\n"
 	"	color = vec4(float(entry & 0x1F) / 31., float((entry >> 5) & 0x1F) / 31., float((entry >> 10) & 0x1F) / 31., 1.);\n"
 	"}";
 
@@ -363,7 +364,7 @@ static const struct GBAVideoGLUniform _uniformsMode4[] = {
 static const char* const _renderMode4 =
 	MOSAIC
 	"in vec2 texCoord;\n"
-	"uniform isampler2D vram;\n"
+	"uniform usampler2D vram;\n"
 	"uniform sampler2D palette;\n"
 	"uniform int charBase;\n"
 	"uniform ivec2 size;\n"
@@ -383,7 +384,7 @@ static const char* const _renderMode4 =
 	"		discard;\n"
 	"	}\n"
 	"	int address = charBase + (coord.x >> 8) + (coord.y >> 8) * size.x;\n"
-	"	int twoEntries = texelFetch(vram, ivec2((address >> 1) & 255, address >> 9), 0).r;\n"
+	"	int twoEntries = int(texelFetch(vram, ivec2((address >> 1) & 255, address >> 9), 0).r);\n"
 	"	int entry = (twoEntries >> (8 * (address & 1))) & 255;\n"
 	"	if (entry == 0) {\n"
 	"		discard;\n"
@@ -412,7 +413,7 @@ static const struct GBAVideoGLUniform _uniformsObj[] = {
 static const char* const _renderObj =
 	MOSAIC
 	"in vec2 texCoord;\n"
-	"uniform isampler2D vram;\n"
+	"uniform usampler2D vram;\n"
 	"uniform sampler2D palette;\n"
 	"uniform int charBase;\n"
 	"uniform int tile;\n"
